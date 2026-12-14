@@ -322,8 +322,9 @@ Redis) on every pull request.
 
 ## Catálogo real Brilato
 
-`npm run db:seed` importa o primeiro lote verificado de três caves Avintage
-(AVI105G2, AVI105PLATINUM e AVI60CDZA). As fontes e a data de consulta estão
+`npm run db:seed` importa sete caves Avintage verificadas
+(AVI105G2, AVI105PLATINUM, AVI60CDZA, AVI110DZB1, AVI122PLATINUM,
+AVI178PLATINUM e AVI45PLATINUM). As fontes e a data de consulta estão
 em `prisma/seed-data/brilato.json`. Este lote não corresponde ao catálogo
 completo do fornecedor.
 
