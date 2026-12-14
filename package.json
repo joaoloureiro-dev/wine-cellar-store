@@ -20,7 +20,8 @@
     "test:integration": "vitest run --project integration",
     "db:test:prepare": "prisma migrate deploy",
     "test:e2e": "playwright test",
-    "build:deploy": "prisma migrate deploy && next build"
+    "build:deploy": "prisma migrate deploy && next build",
+    "db:seed:demo": "tsx prisma/seed-demo.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.0",

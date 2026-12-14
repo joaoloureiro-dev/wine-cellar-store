@@ -249,7 +249,7 @@ development, or in an S3-compatible bucket in production (see
 | `npm run typecheck`  | Generate route types and run TypeScript             |
 | `npm run db:migrate` | Create and apply a migration in development         |
 | `npm run db:deploy`  | Apply pending migrations (CI / production)          |
-| `npm run db:seed`    | Load the sample catalogue (idempotent)              |
+| `npm run db:seed`    | Import verified Brilato products; hide known demo products              |
 | `npm run db:studio`  | Open Prisma Studio                                  |
 | `npm run admin:grant -- <email> [--revoke]` | Grant or revoke backoffice access |
 | `npm test`           | Unit tests (see Testing)                            |
@@ -277,7 +277,7 @@ npm run db:test:prepare && npm run test:integration
 End-to-end tests need a seeded database and a build:
 
 ```bash
-npm run db:seed && npm run build && npm run test:e2e
+npm run db:seed:demo && npm run build && npm run test:e2e
 ```
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, unit tests,
@@ -318,3 +318,27 @@ Redis) on every pull request.
 4. Quando receber uma encomenda paga, faça o pedido à Brilato e acompanhe a
    expedição no backoffice. Atualize a ficha se o fornecedor alterar a
    disponibilidade.
+
+
+## Catálogo real Brilato
+
+`npm run db:seed` importa sete caves Avintage verificadas
+(AVI105G2, AVI105PLATINUM, AVI60CDZA, AVI110DZB1, AVI122PLATINUM,
+AVI178PLATINUM e AVI45PLATINUM). As fontes e a data de consulta estão
+em `prisma/seed-data/brilato.json`. Este lote não corresponde ao catálogo
+completo do fornecedor.
+
+Os produtos entram visíveis e **Sob consulta**, com stock zero. O preço inicial
+é o preço público observado da Brilato e deve ser revisto no backoffice.
+As fotografias e os recortes transparentes precisam de ser carregados com
+imagens autorizadas; até lá a galeria usa o placeholder existente. Dados
+não publicados, como classe energética ou ruído, ficam por preencher.
+
+O importador oculta os seis produtos de demonstração conhecidos sem apagar
+as relações com encomendas e reservas. Uma transação coordena a importação.
+A repetição ignora SKUs já existentes e preserva alterações manuais. Depois
+da importação, volte a publicar todas as instâncias da loja para atualizar
+as caches. O comando não executa durante o deploy automaticamente.
+
+`npm run db:seed:demo` destina-se a uma base de testes isolada. A CI usa este
+comando explicitamente para conservar os cenários de teste existentes.
