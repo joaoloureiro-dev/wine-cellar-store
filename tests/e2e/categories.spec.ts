@@ -23,7 +23,7 @@ test("an admin creates a category, assigns a product and removes the category", 
     await page.getByLabel("Nome").fill(name);
     await page.getByLabel("Descrição", { exact: true }).fill("Categoria criada pelo teste de ponta a ponta.");
     await page.getByRole("button", { name: "Criar categoria" }).click();
-    await expect(page.getByRole("status")).toContainText("Categoria criada");
+    await expect(page.getByRole("status").filter({ hasText: "Categoria criada" })).toContainText("Categoria criada");
     await page.waitForURL(/\/admin\/categorias\/(?!nova)[a-z0-9]+$/);
     const categoryUrl = page.url();
 
@@ -32,7 +32,7 @@ test("an admin creates a category, assigns a product and removes the category", 
     await page.getByRole("link", { name: /Classic 24/ }).click();
     await page.getByRole("checkbox", { name }).check();
     await page.getByRole("button", { name: "Guardar detalhes" }).click();
-    await expect(page.getByRole("status")).toContainText("Detalhes guardados");
+    await expect(page.getByRole("status").filter({ hasText: "Detalhes guardados" })).toContainText("Detalhes guardados");
 
     expect(await (await request.get(`/categorias/${slug}`)).text()).toContain("Classic 24");
 
