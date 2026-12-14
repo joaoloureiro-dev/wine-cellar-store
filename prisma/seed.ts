@@ -40,19 +40,19 @@ async function main() {
                 // photos, cutouts, categories and copy edited in the backoffice.
                 const existing = await tx.product.findUnique({ where: { sku: product.sku }, select: { id: true } });
                 if (existing) continue;
-                const summary = `Cave encastrável Avintage ${product.sku} para ${product.capacity} garrafas, com duas zonas de temperatura.`;
+                const summary = `Cave encastrável Avintage ${product.sku} para ${product.capacity} garrafas, com ${product.temperatureZones.length === 1 ? "uma zona" : `${product.temperatureZones.length} zonas`} de temperatura.`;
                 await tx.product.create({
                     data: {
                         kind: "WINE_CELLAR", slug: `avintage-${product.sku.toLowerCase()}`, sku: product.sku,
                         ean: product.ean, name: product.name, brandId: brand.id,
                         shortDescription: summary,
-                        description: `${summary} Refrigeração por compressor, vidro com proteção UV e iluminação LED. Capacidade indicativa para garrafas Bordeaux de 75 cl. Disponibilidade e prazo de entrega sujeitos a confirmação.`,
+                        description: `${summary} Refrigeração por compressor e vidro com proteção UV. Capacidade indicativa para garrafas Bordeaux de 75 cl. Disponibilidade e prazo de entrega sujeitos a confirmação.`,
                         // Initial public reference price, to be reviewed by the seller.
                         priceCents: product.publicPriceCents,
-                        capacity: product.capacity, zones: 2, installationType: "BUILT_IN",
+                        capacity: product.capacity, zones: product.temperatureZones.length, installationType: "BUILT_IN",
                         widthMm: product.widthMm, heightMm: product.heightMm, depthMm: product.depthMm,
                         weightGrams: product.weightGrams, reversibleDoor: product.reversibleDoor,
-                        uvProtectedGlass: true, ledLighting: true,
+                        uvProtectedGlass: true, ledLighting: product.ledLighting, lock: product.lock,
                         stockQuantity: 0, stockStatus: "PREORDER", featured: false, active: true,
                         seoTitle: `${product.name} | Cave para ${product.capacity} garrafas`, seoDescription: summary,
                         temperatureZones: { create: product.temperatureZones },
