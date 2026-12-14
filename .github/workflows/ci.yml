@@ -97,7 +97,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run db:deploy
-      - run: npm run db:seed
+      - run: npm run db:seed:demo
       # Catalogue pages are prerendered from the database at build time.
       - run: npm run build
       - run: npx playwright install --with-deps chromium

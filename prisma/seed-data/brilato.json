@@ -1,0 +1,80 @@
+[
+  {
+    "sku": "AVI105G2",
+    "name": "Avintage AVI105G2",
+    "ean": "3595320108019",
+    "capacity": 62,
+    "widthMm": 589,
+    "depthMm": 557,
+    "heightMm": 1055,
+    "weightGrams": 47500,
+    "reversibleDoor": true,
+    "publicPriceCents": 229000,
+    "sourceUrl": "https://brilato.pt/caves-armarios/caves-armarios-vinho-encastraveis/cave-de-vinho-avintage-avi105g2-brilato",
+    "checkedAt": "2026-12-14",
+    "temperatureZones": [
+      {
+        "position": 1,
+        "minCelsius": 5,
+        "maxCelsius": 12
+      },
+      {
+        "position": 2,
+        "minCelsius": 12,
+        "maxCelsius": 20
+      }
+    ]
+  },
+  {
+    "sku": "AVI105PLATINUM",
+    "name": "Avintage AVI105PLATINUM",
+    "ean": null,
+    "capacity": 56,
+    "widthMm": 590,
+    "depthMm": 565,
+    "heightMm": 1055,
+    "weightGrams": 60000,
+    "reversibleDoor": null,
+    "publicPriceCents": 259000,
+    "sourceUrl": "https://brilato.pt/caves-armarios/caves-armarios-vinho-encastraveis/cave-de-vinho-avintage-avi105platinum-brilato",
+    "checkedAt": "2026-12-14",
+    "temperatureZones": [
+      {
+        "position": 1,
+        "minCelsius": 5,
+        "maxCelsius": 12
+      },
+      {
+        "position": 2,
+        "minCelsius": 12,
+        "maxCelsius": 20
+      }
+    ]
+  },
+  {
+    "sku": "AVI60CDZA",
+    "name": "Avintage AVI60CDZA",
+    "ean": "3595320105292",
+    "capacity": 36,
+    "widthMm": 590,
+    "depthMm": 562,
+    "heightMm": 595,
+    "weightGrams": 33000,
+    "reversibleDoor": true,
+    "publicPriceCents": 169900,
+    "sourceUrl": "https://brilato.pt/caves-armarios/caves-armarios-vinho-encastraveis/cave-de-vinho-avintage-avi60cdza",
+    "checkedAt": "2026-12-14",
+    "temperatureZones": [
+      {
+        "position": 1,
+        "minCelsius": 5,
+        "maxCelsius": 12
+      },
+      {
+        "position": 2,
+        "minCelsius": 12,
+        "maxCelsius": 20
+      }
+    ]
+  }
+]

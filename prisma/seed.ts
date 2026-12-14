@@ -1,190 +1,78 @@
-/**
- * Development seed. Idempotent: upserts by slug, so it can be re-run safely.
- * Run with `npm run db:seed` (also runs after `prisma migrate reset`).
- */
+/** Import verified Brilato products. Existing merchant edits are preserved. */
 import "dotenv/config";
-
 import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../generated/prisma/client";
+import catalogue from "./seed-data/brilato.json";
 
-import {
-    InstallationType,
-    PrismaClient,
-    StockStatus,
-} from "../generated/prisma/client";
-import { brands } from "./seed-data/brands";
-import { categories } from "./seed-data/categories";
-import { otherProducts } from "./seed-data/other-products";
-import { products, type SeedProduct } from "./seed-data/products";
-
-const installationTypes = {
-    freestanding: InstallationType.FREESTANDING,
-    "built-in": InstallationType.BUILT_IN,
-    undercounter: InstallationType.UNDERCOUNTER,
-} as const;
-
-const stockStatuses = {
-    in_stock: StockStatus.IN_STOCK,
-    low_stock: StockStatus.LOW_STOCK,
-    out_of_stock: StockStatus.OUT_OF_STOCK,
-    preorder: StockStatus.PREORDER,
-} as const;
-
-const toCents = (euros: number) => Math.round(euros * 100);
-const toMm = (cm: number) => Math.round(cm * 10);
-
-function toProductData(product: SeedProduct, brandId: string) {
-    return {
-        sku: product.sku,
-        ean: product.ean ?? null,
-        name: product.name,
-        brandId,
-        shortDescription: product.shortDescription,
-        description: product.description,
-        priceCents: toCents(product.price),
-        compareAtPriceCents:
-            product.compareAtPrice === undefined ? null : toCents(product.compareAtPrice),
-        capacity: product.capacity,
-        zones: product.zones,
-        installationType: installationTypes[product.installationType],
-        widthMm: toMm(product.dimensions.width),
-        heightMm: toMm(product.dimensions.height),
-        depthMm: toMm(product.dimensions.depth),
-        weightGrams: product.weight === undefined ? null : Math.round(product.weight * 1000),
-        energyClass: product.energyClass ?? null,
-        annualEnergyKwh: product.annualEnergyConsumption ?? null,
-        noiseDb: product.noiseLevel ?? null,
-        reversibleDoor: product.reversibleDoor ?? null,
-        uvProtectedGlass: product.uvProtectedGlass ?? null,
-        ledLighting: product.ledLighting ?? null,
-        lock: product.lock ?? null,
-        stockQuantity: product.stockQuantity,
-        stockStatus: stockStatuses[product.stockStatus],
-        featured: product.featured,
-        active: product.active,
-        seoTitle: product.seo.title,
-        seoDescription: product.seo.description,
-        createdAt: new Date(product.createdAt),
-    };
-}
+const demos = [
+    { id: "cellar-001", sku: "CELLAR-CLASSIC-24" },
+    { id: "cellar-002", sku: "CELLAR-DUAL-45" },
+    { id: "cellar-003", sku: "CELLAR-COLLECTION-109" },
+    { id: "climate-001", sku: "CLIMA-ROOM-25" },
+    { id: "rack-001", sku: "RACK-MOD-36" },
+    { id: "accessory-001", sku: "ACC-SHELF-BEECH" },
+];
 
 async function main() {
-    const db = new PrismaClient({
-        adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
-    });
+    if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is required");
+    const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
     try {
-        const brandIds = new Map<string, string>();
-
-        for (const brand of brands) {
-            const { id } = await db.brand.upsert({
-                where: { slug: brand.slug },
-                create: brand,
-                update: brand,
+        const result = await db.$transaction(async (tx) => {
+            // Serialize catalogue imports across processes and deployments.
+            await tx.$executeRaw`DO $$ BEGIN PERFORM pg_advisory_xact_lock(73560219); END $$`;
+            const brand = await tx.brand.upsert({
+                where: { slug: "avintage" },
+                create: { slug: "avintage", name: "Avintage", country: "França", description: "Caves de vinho Avintage." },
+                update: {},
             });
-
-            brandIds.set(brand.name, id);
-        }
-
-        const categoryIds = new Map<string, string>();
-
-        for (const category of categories) {
-            const { id } = await db.category.upsert({ where: { slug: category.slug }, create: category, update: category });
-            categoryIds.set(category.slug, id);
-        }
-
-        for (const product of products) {
-            const brandId = brandIds.get(product.brand);
-
-            if (!brandId) {
-                throw new Error(`Unknown brand "${product.brand}" for ${product.slug}`);
+            const category = await tx.category.upsert({
+                where: { slug: "caves-encastraveis" },
+                create: {
+                    slug: "caves-encastraveis", name: "Caves encastráveis", position: 0,
+                    description: "Caves para integração em mobiliário, com instalação conforme as instruções do fabricante.",
+                },
+                update: {},
+            });
+            let created = 0;
+            for (const product of catalogue) {
+                // SKU is the supplier identity. Re-imports preserve prices, stock,
+                // photos, cutouts, categories and copy edited in the backoffice.
+                const existing = await tx.product.findUnique({ where: { sku: product.sku }, select: { id: true } });
+                if (existing) continue;
+                const summary = `Cave encastrável Avintage ${product.sku} para ${product.capacity} garrafas, com duas zonas de temperatura.`;
+                await tx.product.create({
+                    data: {
+                        kind: "WINE_CELLAR", slug: `avintage-${product.sku.toLowerCase()}`, sku: product.sku,
+                        ean: product.ean, name: product.name, brandId: brand.id,
+                        shortDescription: summary,
+                        description: `${summary} Refrigeração por compressor, vidro com proteção UV e iluminação LED. Capacidade indicativa para garrafas Bordeaux de 75 cl. Disponibilidade e prazo de entrega sujeitos a confirmação.`,
+                        // Initial public reference price, to be reviewed by the seller.
+                        priceCents: product.publicPriceCents,
+                        capacity: product.capacity, zones: 2, installationType: "BUILT_IN",
+                        widthMm: product.widthMm, heightMm: product.heightMm, depthMm: product.depthMm,
+                        weightGrams: product.weightGrams, reversibleDoor: product.reversibleDoor,
+                        uvProtectedGlass: true, ledLighting: true,
+                        stockQuantity: 0, stockStatus: "PREORDER", featured: false, active: true,
+                        seoTitle: `${product.name} | Cave para ${product.capacity} garrafas`, seoDescription: summary,
+                        temperatureZones: { create: product.temperatureZones },
+                        categories: { create: { categoryId: category.id } },
+                    },
+                });
+                created++;
             }
-
-            const data = toProductData(product, brandId);
-            const zones = product.temperatureRanges.map((range, index) => ({
-                position: index + 1,
-                minCelsius: range.min,
-                maxCelsius: range.max,
-            }));
-            const images = product.images.map((url, index) => ({
-                url,
-                position: index + 1,
-            }));
-
-            await db.$transaction(async (tx) => {
-                const { id } = await tx.product.upsert({
-                    where: { slug: product.slug },
-                    create: { id: product.id, slug: product.slug, ...data },
-                    update: data,
-                });
-
-                await tx.productTemperatureZone.deleteMany({ where: { productId: id } });
-                await tx.productImage.deleteMany({ where: { productId: id } });
-                await tx.productTemperatureZone.createMany({
-                    data: zones.map((zone) => ({ ...zone, productId: id })),
-                });
-                await tx.productImage.createMany({
-                    data: images.map((image) => ({ ...image, productId: id })),
-                });
-                await tx.productCategory.deleteMany({ where: { productId: id } });
-                await tx.productCategory.createMany({
-                    data: product.categories.map((slug) => ({ productId: id, categoryId: categoryIds.get(slug)! })),
-                });
+            // Keep historical references intact, including orders and reservations.
+            const retired = await tx.product.updateMany({
+                where: { OR: demos, active: true },
+                data: { active: false, featured: false },
             });
-        }
-
-        for (const product of otherProducts) {
-            const brandId = brandIds.get(product.brand);
-
-            if (!brandId) {
-                throw new Error(`Unknown brand "${product.brand}" for ${product.slug}`);
-            }
-
-            const data = {
-                kind: product.kind,
-                sku: product.sku,
-                name: product.name,
-                brandId,
-                shortDescription: product.shortDescription,
-                description: product.description,
-                priceCents: toCents(product.price),
-                roomVolumeM3: product.roomVolumeM3 ?? null,
-                coolingPowerW: product.coolingPowerW ?? null,
-                capacity: product.capacity ?? null,
-                material: product.material ?? null,
-                widthMm: product.dimensions ? toMm(product.dimensions.width) : null,
-                heightMm: product.dimensions ? toMm(product.dimensions.height) : null,
-                depthMm: product.dimensions ? toMm(product.dimensions.depth) : null,
-                noiseDb: product.noiseLevel ?? null,
-                stockQuantity: product.stockQuantity,
-                stockStatus: StockStatus.IN_STOCK,
-                active: true,
-                seoTitle: product.seo.title,
-                seoDescription: product.seo.description,
-            };
-
-            await db.$transaction(async (tx) => {
-                const { id } = await tx.product.upsert({
-                    where: { slug: product.slug },
-                    create: { id: product.id, slug: product.slug, ...data },
-                    update: data,
-                });
-
-                await tx.productCategory.deleteMany({ where: { productId: id } });
-                await tx.productCategory.createMany({
-                    data: product.categories.map((slug) => ({ productId: id, categoryId: categoryIds.get(slug)! })),
-                });
-            });
-        }
-
-        console.log(
-            `Seeded ${brands.length} brands, ${categories.length} categories and ${products.length + otherProducts.length} products.`,
-        );
+            return { created, unchanged: catalogue.length - created, retired: retired.count };
+        }, { timeout: 30_000 });
+        console.log(JSON.stringify(result));
+        console.log("Redeploy every storefront instance to refresh catalogue caches.");
     } finally {
         await db.$disconnect();
     }
 }
 
-main().catch((error) => {
-    console.error(error);
-    process.exit(1);
-});
+main().catch((error) => { console.error(error); process.exitCode = 1; });

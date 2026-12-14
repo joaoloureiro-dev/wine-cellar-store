@@ -5,7 +5,7 @@ const baseURL = `http://localhost:${port}`;
 
 /**
  * End-to-end tests against a production build (`npm run build` first) and
- * a seeded database (`npm run db:seed`). The app is started with
+ * a seeded database (`npm run db:seed:demo`). The app is started with
  * bank-transfer details so the full checkout can be exercised without
  * payment providers.
  */
