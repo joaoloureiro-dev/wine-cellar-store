@@ -121,6 +121,7 @@ model Product {
   updatedAt           DateTime          @updatedAt
 
   temperatureZones ProductTemperatureZone[]
+  cutoutJob        ProductCutoutJob?
   images           ProductImage[]
   reservations     Reservation[]
   orderItems       OrderItem[]
@@ -161,6 +162,7 @@ model ProductImage {
   alt       String?
   position  Int
   roomCutout Boolean @default(false)
+  cutoutJob ProductCutoutJob?
 
   @@unique([productId, position])
 }
@@ -605,5 +607,25 @@ model EmailOutbox {
   createdAt         DateTime    @default(now())
 
   // Sender: due pending emails, oldest first.
+  @@index([status, nextAttemptAt])
+}
+
+
+/// One durable background-removal task per product, leased across app instances.
+model ProductCutoutJob {
+  id            String       @id @default(cuid())
+  productId     String       @unique
+  product       Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sourceImageId String       @unique
+  sourceImage   ProductImage @relation(fields: [sourceImageId], references: [id], onDelete: Cascade)
+  /// PENDING, READY or FAILED. Pending tasks may be leased by a worker.
+  status        String       @default("PENDING")
+  attempts      Int          @default(0)
+  nextAttemptAt DateTime     @default(now())
+  lockedUntil   DateTime?
+  lastError     String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
   @@index([status, nextAttemptAt])
 }

@@ -1,5 +1,7 @@
 "use server";
 
+import { after } from "next/server";
+import { processProductCutouts } from "@/lib/media/product-cutouts";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -66,6 +68,7 @@ export async function uploadImageAction(previousState: AdminFormState, formData:
         return { ...failure(error, submissionId), values };
     }
 
+    after(async () => { await processProductCutouts(parsed.data.productId); });
     refresh(parsed.data.productId);
     return { status: "success", message: "Fotografia adicionada", submissionId };
 }
@@ -99,6 +102,7 @@ export async function imageAction(previousState: AdminFormState, formData: FormD
 
     if (!productId) return { status: "error", message: "Fotografia não encontrada.", submissionId };
 
+    after(async () => { await processProductCutouts(productId); });
     refresh(productId);
 
     const messages = { alt: "Descrição guardada", delete: "Fotografia removida", up: "Ordem atualizada", down: "Ordem atualizada" };

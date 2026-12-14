@@ -318,3 +318,31 @@ Redis) on every pull request.
 4. Quando receber uma encomenda paga, faça o pedido à Brilato e acompanhe a
    expedição no backoffice. Atualize a ficha se o fornecedor alterar a
    disponibilidade.
+
+## Recortes automáticos para o simulador
+
+Ao adicionar uma fotografia normal a uma cave, o backoffice agenda o recorte
+transparente e processa-o depois da resposta. O primeiro carregamento deve ser
+uma vista frontal do equipamento completo, sem outros produtos na fotografia.
+O recorte é associado automaticamente à ficha e ativa «Ver a cave no meu espaço».
+A fotografia original continua na galeria. A opção de carregar um recorte pronto
+permite substituir resultados que precisem de revisão.
+
+Configure `PHOTOROOM_API_KEY` no servidor e aplique as migrações. A integração usa
+[Photoroom Remove Background](https://docs.photoroom.com/remove-background-api-basic-plan/quickstart-guide).
+O serviço pode cobrar pelo processamento e recebe apenas a fotografia de catálogo
+da cave. As fotografias dos espaços dos clientes continuam locais ao navegador.
+Não são feitas chamadas ao fornecedor durante a instalação ou os testes.
+
+A migração agenda também fotografias já carregadas que ainda não têm recorte.
+A fila persiste no PostgreSQL, usa um lease para coordenar instâncias e permite
+três tentativas. O job autenticado `/api/cron/product-cutouts` processa uma tarefa
+por chamada e recupera falhas ou interrupções. O workflow de tarefas agendadas
+invoca-o a cada 15 minutos. Para um catálogo inicial grande, aumente a frequência
+desse endpoint. O backoffice apresenta o estado e sinaliza configuração em falta
+ou falha permanente. Depois de corrigir a configuração ou a fotografia, um novo
+carregamento volta a agendar tarefas que terminaram em erro.
+
+Sem chave, as fotografias são guardadas e as tarefas aguardam configuração.
+O resultado do recorte deve ser revisto visualmente, especialmente nas portas de
+vidro. O simulador apresenta uma montagem aproximada e não determina medidas reais.

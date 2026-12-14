@@ -1,3 +1,4 @@
+import { getProductCutoutStatus } from "@/lib/media/product-cutouts";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -17,6 +18,8 @@ import { stockStatusLabels } from "@/lib/product-display";
 import { getProductHref } from "@/lib/routes";
 import type { StockStatus } from "@/types/product";
 
+export const maxDuration = 60;
+
 export const metadata: Metadata = { title: "Produto · Backoffice" };
 
 export default async function AdminProductPage({ params }: PageProps<"/admin/produtos/[id]">) {
@@ -28,13 +31,14 @@ export default async function AdminProductPage({ params }: PageProps<"/admin/pro
         notFound();
     }
 
-    const [auditLog, committed, details, brands, images, categories] = await Promise.all([
+    const [auditLog, committed, details, brands, images, categories, cutoutStatus] = await Promise.all([
         getProductAuditLog(product.id),
         getCommittedUnits(product.id),
         getProductDetails(product.id),
         getBrandOptions(),
         listProductImages(product.id),
         getCategoryOptions(product.kind),
+        product.kind === "WINE_CELLAR" ? getProductCutoutStatus(product.id) : Promise.resolve(null),
     ]);
 
     if (!details) {
@@ -83,6 +87,7 @@ export default async function AdminProductPage({ params }: PageProps<"/admin/pro
                         />
                     </Panel>
                     <Panel title="Fotografias">
+                        {cutoutStatus && <p role="status" className="mb-4 text-sm text-muted">{cutoutStatus}</p>}
                         <ProductImages productId={product.id} productName={product.name} images={images} />
                     </Panel>
                     <Panel title="Detalhes do produto">

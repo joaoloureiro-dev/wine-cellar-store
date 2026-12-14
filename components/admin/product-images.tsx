@@ -35,7 +35,7 @@ function ImageRow({ image, index, count, formAction, isPending, altError }: RowP
                     <Image src={image.url} alt={image.alt ?? ""} fill sizes="96px" className="object-contain" />
                 </div>
                 <div className="min-w-0">
-                    <p className="text-xs font-semibold text-muted">{index === 0 ? "Fotografia principal" : `Fotografia ${index + 1}`}</p>
+                    <p className="text-xs font-semibold text-muted">{image.roomCutout ? "Recorte do simulador" : index === 0 ? "Fotografia principal" : `Fotografia ${index + 1}`}</p>
                     <label htmlFor={altId} className="sr-only">
                         Descrição da fotografia {index + 1}
                     </label>
@@ -110,7 +110,7 @@ function UploadForm({ productId, productName }: { productId: string; productName
     return (
         <form key={state.status === "success" ? `ok-${state.submissionId}` : "upload"} action={formAction} onSubmit={checkSize} noValidate className="space-y-4 border-t border-border pt-5">
             <input type="hidden" name="productId" value={productId} />
-            <Field label="Nova fotografia" name="image" error={errors.image} hint="JPEG, PNG, WebP ou AVIF, até 4 MB. Fundo neutro, de preferência quadrada.">
+            <Field label="Nova fotografia" name="image" error={errors.image} hint="JPEG, PNG, WebP ou AVIF, até 4 MB. Use uma vista frontal da cave completa. O recorte para o simulador é preparado automaticamente.">
                 <input
                     id="image"
                     name="image"
@@ -123,7 +123,7 @@ function UploadForm({ productId, productName }: { productId: string; productName
             </Field>
             <label className="flex items-start gap-2 text-sm text-charcoal">
                 <input type="checkbox" name="roomCutout" className="mt-1" />
-                <span>Recorte para «Ver a cave no meu espaço» (PNG ou WebP com fundo transparente). Fica fora da galeria.</span>
+                <span>Já tenho um recorte transparente pronto (opcional).</span>
             </label>
             <Field label="Descrição da fotografia" name="alt" error={errors.alt} hint="Para leitores de ecrã e motores de busca, ex.: «vista frontal com a porta fechada».">
                 <input id="alt" name="alt" required maxLength={150} defaultValue={state.values?.alt ?? productName} className={inputClassName} {...errorProps("alt", errors.alt)} />
