@@ -7,6 +7,7 @@ import type { Admin } from "@/lib/admin/auth";
 import { recordAudit } from "@/lib/admin/audit";
 import { db } from "@/lib/db";
 import { detectImageType } from "@/lib/media/image-type";
+import { queueProductCutout } from "@/lib/media/product-cutouts";
 import { getMediaStorage } from "@/lib/media/storage";
 import { createLogger } from "@/lib/logger";
 
@@ -72,7 +73,7 @@ export async function addProductImage(admin: Admin, { productId, file, alt, room
         return await db.$transaction(async (tx) => {
             if (!(await lockProduct(tx, productId))) throw new ProductImageError("Produto não encontrado.");
 
-            if ((await tx.productImage.count({ where: { productId } })) >= MAX_IMAGES_PER_PRODUCT) {
+            if (!roomCutout && (await tx.productImage.count({ where: { productId, roomCutout: false } })) >= MAX_IMAGES_PER_PRODUCT) {
                 throw new ProductImageError(`Máximo de ${MAX_IMAGES_PER_PRODUCT} fotografias por produto.`);
             }
 
@@ -87,6 +88,7 @@ export async function addProductImage(admin: Admin, { productId, file, alt, room
             });
 
             await recordAudit(tx, admin, { action: "product.image_add", entityType: "product", entityId: productId, data: { imageId: image.id } });
+            if (!roomCutout) await queueProductCutout(tx, productId);
             return image;
         });
     } catch (error) {
@@ -109,6 +111,9 @@ export async function updateImageAlt(admin: Admin, { imageId, alt }: { imageId: 
 /** Swaps the photo with its neighbour; the first photo is the main one. */
 export async function moveImage(admin: Admin, { imageId, direction }: { imageId: string; direction: "up" | "down" }) {
     return db.$transaction(async (tx) => {
+        const target = await tx.productImage.findUnique({ where: { id: imageId }, select: { productId: true } });
+        if (!target || !(await lockProduct(tx, target.productId))) return null;
+
         const image = await tx.productImage.findUnique({ where: { id: imageId }, select: { productId: true, position: true } });
         if (!image) return null;
 
@@ -148,6 +153,7 @@ export async function deleteImage(admin: Admin, { imageId }: { imageId: string }
         }
 
         await tx.productImage.delete({ where: { id: imageId } });
+        await queueProductCutout(tx, image.productId);
         await recordAudit(tx, admin, { action: "product.image_delete", entityType: "product", entityId: image.productId, data: { imageId } });
         return image;
     });

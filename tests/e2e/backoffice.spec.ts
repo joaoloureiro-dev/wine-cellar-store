@@ -14,10 +14,10 @@ test("an admin confirms a bank transfer and moves the order to preparation", asy
     await page.goto(`/admin/encomendas?q=${reference}`);
     await page.getByRole("link", { name: new RegExp(reference) }).click();
     await page.getByRole("button", { name: "Confirmar transferência recebida" }).click();
-    await expect(page.getByRole("status")).toContainText("Pagamento confirmado");
+    await expect(page.getByRole("status").filter({ hasText: "Pagamento confirmado" })).toContainText("Pagamento confirmado");
 
     await page.getByRole("button", { name: "Iniciar preparação" }).click();
-    await expect(page.getByRole("status")).toContainText("Encomenda em preparação");
+    await expect(page.getByRole("status").filter({ hasText: "Encomenda em preparação" })).toContainText("Encomenda em preparação");
     await expect(page.locator('section[aria-label="Histórico"]')).toContainText("Em preparação");
 });
 
@@ -29,7 +29,7 @@ test("a price change in the backoffice is visible on the product page immediatel
         await page.getByRole("link", { name: /Dual Zone 45/ }).click();
         await page.locator("#price").fill(price);
         await page.getByRole("button", { name: "Guardar alterações" }).click();
-        await expect(page.getByRole("status")).toContainText("Produto atualizado");
+        await expect(page.getByRole("status").filter({ hasText: "Produto atualizado" })).toContainText("Produto atualizado");
     };
 
     await setPrice("879,00");
@@ -68,11 +68,11 @@ test("an admin adds a product with a photo and publishes it", async ({ page, req
 
     await page.locator("#image").setInputFiles({ name: "cave.png", mimeType: "image/png", buffer: photo });
     await page.getByRole("button", { name: "Adicionar fotografia" }).click();
-    await expect(page.getByRole("status")).toContainText("Fotografia adicionada");
+    await expect(page.getByRole("status").filter({ hasText: "Fotografia adicionada" })).toContainText("Fotografia adicionada");
 
     await page.getByLabel("Visível na loja").check();
     await page.getByRole("button", { name: "Guardar alterações" }).click();
-    await expect(page.getByRole("status")).toContainText("Produto atualizado");
+    await expect(page.getByRole("status").filter({ hasText: "Produto atualizado" })).toContainText("Produto atualizado");
 
     const productPage = await request.get(`/caves/avintage/${slug}`);
     expect(productPage.status()).toBe(200);
@@ -81,5 +81,5 @@ test("an admin adds a product with a photo and publishes it", async ({ page, req
     // Leave the shared catalogue as it was.
     await page.getByLabel("Visível na loja").uncheck();
     await page.getByRole("button", { name: "Guardar alterações" }).click();
-    await expect(page.getByRole("status")).toContainText("Produto atualizado");
+    await expect(page.getByRole("status").filter({ hasText: "Produto atualizado" })).toContainText("Produto atualizado");
 });

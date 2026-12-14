@@ -111,6 +111,8 @@ const serverEnvSchema = z.object({
      * shared by every instance; required in production. "local": a folder
      * on this machine (MEDIA_LOCAL_DIR), for development only.
      */
+    /** Server-only key for automatic cutouts of catalogue product photos. */
+    PHOTOROOM_API_KEY: optionalString,
     MEDIA_STORAGE: z.enum(["local", "s3"]).default("local"),
     MEDIA_LOCAL_DIR: z.string().trim().default(".data/media"),
     /** e.g. https://<account-id>.r2.cloudflarestorage.com */
