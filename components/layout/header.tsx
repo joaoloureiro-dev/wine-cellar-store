@@ -41,10 +41,9 @@ const iconButton =
 function Wordmark({ className = "" }: { className?: string }) {
     return (
         <span
-            className={`inline-flex items-baseline font-display font-semibold tracking-[-0.03em] text-charcoal ${className}`}
+            className={`inline-flex items-baseline whitespace-nowrap font-sans font-medium tracking-[0.025em] text-wine ${className}`}
         >
             {siteConfig.name}
-            <span aria-hidden="true" className="ml-0.5 size-1.5 -translate-y-0.5 rounded-full bg-wine" />
         </span>
     );
 }
@@ -97,13 +96,13 @@ export function Header() {
                 className="sticky top-0 z-40 border-b border-transparent bg-background transition-[background-color,border-color,box-shadow] duration-300 ease-cellar data-[scrolled=true]:border-charcoal/8 data-[scrolled=true]:bg-background/80 data-[scrolled=true]:shadow-card data-[scrolled=true]:backdrop-blur-xl data-[scrolled=true]:backdrop-saturate-150 motion-reduce:transition-none"
             >
                 <Container>
-                    <div className="flex h-16 items-center justify-between gap-6 lg:h-20">
+                    <div className="flex h-16 items-center justify-between gap-2 sm:gap-6 lg:h-20">
                         <Link
                             href="/"
                             className="shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine"
                             aria-label={`${siteConfig.name} - Página inicial`}
                         >
-                            <Wordmark className="origin-left text-[1.75rem] transition-transform duration-300 ease-cellar in-data-[scrolled=true]:scale-90 motion-reduce:transition-none lg:text-3xl" />
+                            <Wordmark className="text-sm sm:text-base lg:text-lg" />
                         </Link>
 
                         <nav
@@ -182,7 +181,7 @@ export function Header() {
                                 onClick={closeMenu}
                                 className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wine"
                             >
-                                <Wordmark className="text-[1.75rem]" />
+                                <Wordmark className="text-base" />
                             </Link>
 
                             <button

@@ -19,7 +19,9 @@ const rows: [string, (product: WineCellarProduct) => string][] = [
     ["Preço", (product) => formatCurrency(product.price)],
     ["Capacidade", (product) => `${product.capacity} garrafas`],
     ["Instalação", (product) => installationTypeLabels[product.installationType]],
-    ["Largura × altura × profundidade", ({ dimensions }) => `${dimensions.width} × ${dimensions.height} × ${dimensions.depth} cm`],
+    ["Largura", (product) => `${product.dimensions.width} cm`],
+    ["Altura", (product) => `${product.dimensions.height} cm`],
+    ["Profundidade", (product) => `${product.dimensions.depth} cm`],
     ["Zonas de temperatura", (product) => String(product.zones)],
     ["Ruído", (product) => product.noiseLevel === undefined ? "Por confirmar" : `${product.noiseLevel} dB`],
     ["Disponibilidade", (product) => stockStatusLabels[product.stockStatus]],
@@ -29,10 +31,16 @@ export default async function CompareCellars({ searchParams }: PageProps<"/caves
     const [params, catalogue] = await Promise.all([searchParams, getProductsByKind("wine-cellar")]);
     const cellars = catalogue.filter((product): product is WineCellarProduct => product.kind === "wine-cellar");
     const input = Array.isArray(params.modelo) ? params.modelo : [params.modelo];
-    const selected = [...new Set(input.slice(0, 3))].flatMap((id) => {
+    const selected = [...new Set(input.slice(0, 12))].flatMap((id) => {
         const product = cellars.find((cellar) => cellar.id === id);
         return product ? [product] : [];
+    }).slice(0, 3);
+    const differencesOnly = params.diferencas === "1";
+    const comparedRows = rows.map(([label, value]) => {
+        const values = selected.map(value);
+        return { label, values, differs: new Set(values).size > 1 };
     });
+    const visibleRows = differencesOnly ? comparedRows.filter((row) => row.differs) : comparedRows;
 
     return (
         <main>
@@ -50,6 +58,10 @@ export default async function CompareCellars({ searchParams }: PageProps<"/caves
                             </select>
                         </label>
                     ))}
+                    <label className="flex min-h-11 items-center gap-2 text-sm text-charcoal sm:col-span-3">
+                        <input type="checkbox" name="diferencas" value="1" defaultChecked={differencesOnly} className="size-4 accent-wine" />
+                        Mostrar apenas diferenças
+                    </label>
                     <button className={buttonStyles({ variant: "primary" })}>Comparar modelos</button>
                 </form>
                 {selected.length >= 2 && (
@@ -66,14 +78,19 @@ export default async function CompareCellars({ searchParams }: PageProps<"/caves
                                 </tr>
                             </thead>
                             <tbody>
-                                {rows.map(([label, value]) => (
-                                    <tr key={label} className="border-t border-border">
-                                        <th scope="row" className="p-4 font-medium">{label}</th>
-                                        {selected.map((product) => <td key={product.id} className="p-4">{value(product)}</td>)}
+                                {visibleRows.map(({ label, values, differs }) => (
+                                    <tr key={label} className={`border-t border-border ${differs ? "bg-wine-light/40" : ""}`}>
+                                        <th scope="row" className="p-4 font-medium">
+                                            {label}
+                                            {differs && <span className="mt-1 block text-xs font-normal text-wine">Difere entre modelos</span>}
+                                        </th>
+                                        {selected.map((product, index) => <td key={product.id} className="p-4">{values[index]}</td>)}
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
+                        {visibleRows.length === 0 && <p className="p-4 text-sm text-muted">Os modelos têm os mesmos valores nas características apresentadas.</p>}
+                        <p className="border-t border-border p-4 text-xs leading-5 text-muted">As medidas são exteriores. Confirme as folgas de ventilação e o nicho de instalação nas instruções do fabricante.</p>
                     </div>
                 )}
                 {params.modelo !== undefined && selected.length < 2 && (

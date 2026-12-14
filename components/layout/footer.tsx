@@ -98,10 +98,9 @@ export async function Footer() {
                     <div className="col-span-2 md:col-span-4 lg:col-span-1">
                         <Link
                             href="/"
-                            className="inline-flex items-baseline rounded-sm font-display text-4xl font-semibold tracking-[-0.03em] text-cellar-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne-soft"
+                            className="inline-flex items-baseline rounded-sm font-sans text-lg font-medium tracking-[0.025em] text-cellar-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne-soft"
                         >
                             {siteConfig.name}
-                            <span aria-hidden="true" className="ml-0.5 size-2 -translate-y-1 rounded-full bg-champagne" />
                         </Link>
                         <p className="mt-4 max-w-xs text-sm leading-6 text-cellar-muted">
                             {siteConfig.description}
