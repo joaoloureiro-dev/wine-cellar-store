@@ -1,3 +1,4 @@
+import catalogue from "../../prisma/seed-data/brilato.json";
 import { execFileSync } from "node:child_process";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -24,6 +25,10 @@ describe("Brilato catalogue import", () => {
         importCatalogue();
         expect(await db.product.findUniqueOrThrow({ where: { id: demo.id } })).toMatchObject({ active: false, stockQuantity: 4 });
         expect(await db.orderItem.count({ where: { order: { reference: order.reference }, productId: demo.id } })).toBe(1);
+        const tripleZone = await db.product.findUniqueOrThrow({ where: { sku: "AVI178PLATINUM" }, include: { temperatureZones: true } });
+        expect(tripleZone).toMatchObject({ zones: 3, weightGrams: null });
+        expect(tripleZone.temperatureZones).toHaveLength(3);
+        expect(await db.product.findUniqueOrThrow({ where: { sku: "AVI45PLATINUM" } })).toMatchObject({ zones: 1, capacity: 21 });
         const real = await db.product.findUniqueOrThrow({ where: { sku: "AVI105G2" } });
         expect(real).toMatchObject({ stockStatus: "PREORDER", stockQuantity: 0, capacity: 62, widthMm: 589 });
 
@@ -31,7 +36,7 @@ describe("Brilato catalogue import", () => {
         await db.productImage.create({ data: { productId: real.id, url: "/images/custom.png", position: 1 } });
         importCatalogue();
 
-        expect(await db.product.count({ where: { brand: { slug: "avintage" } } })).toBe(3);
+        expect(await db.product.count({ where: { brand: { slug: "avintage" } } })).toBe(catalogue.length);
         expect(await db.product.findUniqueOrThrow({ where: { id: real.id } })).toMatchObject({ priceCents: 240000, description: "Texto revisto", active: false });
         expect(await db.productImage.count({ where: { productId: real.id } })).toBe(1);
     });
