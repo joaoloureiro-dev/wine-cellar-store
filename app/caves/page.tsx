@@ -1,6 +1,9 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 
+import { CatalogPagination } from "@/components/catalog/catalog-pagination";
+import { getCatalogPageHref, parseCatalogPage } from "@/lib/catalog/pagination";
 import { ActiveFilters } from "@/components/catalog/active-filters";
 import { CatalogFilters } from "@/components/catalog/catalog-filters";
 import { PageIntro } from "@/components/catalog/page-intro";
@@ -18,7 +21,7 @@ import {
     toCatalogSearchParams,
 } from "@/lib/catalog/query";
 import { getProductCountLabel } from "@/lib/product-display";
-import { getAvailableEnergyClasses, getCatalogProducts } from "@/lib/products";
+import { getAvailableEnergyClasses, getCatalogPage } from "@/lib/products";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbNode, jsonLdGraph } from "@/lib/seo/structured-data";
 
@@ -43,7 +46,7 @@ export async function generateMetadata(
     props: PageProps<"/caves">,
 ): Promise<Metadata> {
     const query = await getQuery(props.searchParams);
-    const isRefined = toCatalogSearchParams(query).size > 0;
+    const isRefined = toCatalogSearchParams(query).size > 0 || parseCatalogPage((await props.searchParams).pagina) > 1;
 
     return {
         ...pageMetadata({ title, description, path: "/caves" }),
@@ -85,7 +88,9 @@ async function CatalogResults({ searchParams }: Pick<PageProps<"/caves">, "searc
         getAvailableEnergyClasses(),
     ]);
 
-    const products = await getCatalogProducts(query);
+    const requestedPage = parseCatalogPage((await searchParams).pagina);
+    const { products, total, page, pageCount } = await getCatalogPage(query, requestedPage);
+    if (requestedPage !== page) redirect(getCatalogPageHref(query, page));
     const queryKey = toCatalogSearchParams(query).toString();
     const activeFilterCount = countActiveFilters(query);
 
@@ -112,7 +117,7 @@ async function CatalogResults({ searchParams }: Pick<PageProps<"/caves">, "searc
                             aria-live="polite"
                             className="font-display text-xl font-medium text-charcoal sm:text-2xl"
                         >
-                            {getProductCountLabel(products.length)}
+                            {getProductCountLabel(total)}
                         </p>
 
                         <SortSelect key={queryKey} query={query} />
@@ -149,6 +154,7 @@ async function CatalogResults({ searchParams }: Pick<PageProps<"/caves">, "searc
                             }}
                         />
                     </div>
+                    <CatalogPagination query={query} page={page} pageCount={pageCount} total={total} />
                 </div>
             </div>
         </Container>

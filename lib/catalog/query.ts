@@ -26,6 +26,8 @@ export type CatalogQuery = {
     energyClasses: string[];
     maxNoise?: number;
     maxWidth?: number;
+    maxHeight?: number;
+    maxDepth?: number;
     minTemperature?: number;
     sort: SortValue;
 };
@@ -72,6 +74,11 @@ const optionalNumber = (max: number) =>
         z.coerce.number().int().min(0).max(max).optional(),
     ).catch(undefined);
 
+const optionalDimension = z.preprocess(
+    (value) => (Array.isArray(value) ? value[0] : value) || undefined,
+    z.coerce.number().min(0.1).max(500).optional(),
+).catch(undefined);
+
 const energyClassSchema = z
     .preprocess(
         (value) =>
@@ -100,7 +107,9 @@ function createCatalogQuerySchema(brandSlugs: readonly string[], categorySlugs: 
         [catalogParams.availability]: oneOf([IN_STOCK_VALUE]).catch([]),
         [catalogParams.energyClass]: energyClassSchema.catch([]),
         [catalogParams.maxNoise]: optionalNumber(100),
-        [catalogParams.maxWidth]: optionalNumber(300),
+        [catalogParams.maxWidth]: optionalDimension,
+        [catalogParams.maxHeight]: optionalDimension,
+        [catalogParams.maxDepth]: optionalDimension,
         [catalogParams.minTemperature]: z.preprocess(
             (value) => (Array.isArray(value) ? value[0] : value) || undefined,
             z.coerce.number().int().min(-10).max(30).optional(),
@@ -139,6 +148,8 @@ export function parseCatalogQuery(
         energyClasses: parsed[catalogParams.energyClass],
         maxNoise: parsed[catalogParams.maxNoise],
         maxWidth: parsed[catalogParams.maxWidth],
+        maxHeight: parsed[catalogParams.maxHeight],
+        maxDepth: parsed[catalogParams.maxDepth],
         minTemperature: parsed[catalogParams.minTemperature],
         sort: parsed[catalogParams.sort],
     };
@@ -179,6 +190,9 @@ export function toCatalogSearchParams(query: CatalogQuery) {
     if (query.maxWidth !== undefined) {
         params.set(catalogParams.maxWidth, String(query.maxWidth));
     }
+
+    if (query.maxHeight !== undefined) params.set(catalogParams.maxHeight, String(query.maxHeight));
+    if (query.maxDepth !== undefined) params.set(catalogParams.maxDepth, String(query.maxDepth));
 
     if (query.minTemperature !== undefined) {
         params.set(catalogParams.minTemperature, String(query.minTemperature));
@@ -223,6 +237,8 @@ export function countActiveFilters(query: CatalogQuery) {
         query.energyClasses.length +
         (query.maxNoise !== undefined ? 1 : 0) +
         (query.maxWidth !== undefined ? 1 : 0) +
+        (query.maxHeight !== undefined ? 1 : 0) +
+        (query.maxDepth !== undefined ? 1 : 0) +
         (query.minTemperature !== undefined ? 1 : 0)
     );
 }

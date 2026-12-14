@@ -13,7 +13,6 @@ import {
     installationOptions,
     noiseOptions,
     temperatureOptions,
-    widthOptions,
     zoneOptions,
 } from "@/lib/catalog/options";
 import {
@@ -67,6 +66,8 @@ export function CatalogFilters({
     const [maxPrice, setMaxPrice] = useState(query.maxPrice?.toString() ?? "");
     const [maxNoise, setMaxNoise] = useState(query.maxNoise?.toString() ?? "");
     const [maxWidth, setMaxWidth] = useState(query.maxWidth?.toString() ?? "");
+    const [maxHeight, setMaxHeight] = useState(query.maxHeight?.toString() ?? "");
+    const [maxDepth, setMaxDepth] = useState(query.maxDepth?.toString() ?? "");
     const [minTemperature, setMinTemperature] = useState(
         query.minTemperature?.toString() ?? "",
     );
@@ -275,16 +276,21 @@ export function CatalogFilters({
                                     }))}
                                 />
 
-                                <SelectField
-                                    label="Largura máxima"
-                                    name={catalogParams.maxWidth}
-                                    value={maxWidth}
-                                    onChange={setMaxWidth}
-                                    options={widthOptions.map((value) => ({
-                                        value: String(value),
-                                        label: `Até ${value} cm`,
-                                    }))}
-                                />
+                                {[
+                                    { label: "Largura máxima (cm)", name: catalogParams.maxWidth, value: maxWidth, set: setMaxWidth },
+                                    { label: "Altura máxima (cm)", name: catalogParams.maxHeight, value: maxHeight, set: setMaxHeight },
+                                    { label: "Profundidade máxima (cm)", name: catalogParams.maxDepth, value: maxDepth, set: setMaxDepth },
+                                ].map((field) => (
+                                    <label key={field.name} className="grid gap-2 text-sm text-charcoal">
+                                        {field.label}
+                                        <input type="number" inputMode="decimal" min="0.1" max="500" step="0.1"
+                                            name={field.value ? field.name : undefined} value={field.value}
+                                            onChange={(event) => field.set(event.target.value)}
+                                            className="min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm focus-visible:outline-2 focus-visible:outline-wine"
+                                        />
+                                    </label>
+                                ))}
+                                <p className="text-xs leading-5 text-muted">Filtra pelas medidas exteriores. Considere também as folgas de ventilação indicadas pelo fabricante.</p>
                             </div>
                         </FilterGroup>
                     </div>

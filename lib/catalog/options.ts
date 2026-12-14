@@ -71,6 +71,8 @@ export const catalogParams = {
     energyClass: "classe",
     maxNoise: "ruido_max",
     maxWidth: "largura_max",
+    maxHeight: "altura_max",
+    maxDepth: "profundidade_max",
     minTemperature: "temp_min",
     sort: "ordenar",
 } as const;
