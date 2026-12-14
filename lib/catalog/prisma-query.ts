@@ -85,8 +85,11 @@ export function buildCatalogWhere(query: CatalogQuery): Prisma.ProductWhereInput
     }
 
     if (query.maxWidth !== undefined) {
-        and.push({ widthMm: { lte: query.maxWidth * 10 } });
+        and.push({ widthMm: { lte: Math.floor(query.maxWidth * 10) } });
     }
+
+    if (query.maxHeight !== undefined) and.push({ heightMm: { lte: Math.floor(query.maxHeight * 10) } });
+    if (query.maxDepth !== undefined) and.push({ depthMm: { lte: Math.floor(query.maxDepth * 10) } });
 
     if (query.minTemperature !== undefined) {
         // "Can reach X °C": the coldest zone's minimum is at or below X.
@@ -103,6 +106,7 @@ export const defaultProductOrder: Prisma.ProductOrderByWithRelationInput[] = [
     { featured: "desc" },
     { capacity: "asc" },
     { name: "asc" },
+    { id: "asc" },
 ];
 
 const sortOrders: Record<SortValue, Prisma.ProductOrderByWithRelationInput[]> = {

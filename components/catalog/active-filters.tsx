@@ -135,6 +135,13 @@ function getChips(query: CatalogQuery, brandNames: Map<string, string>, category
         });
     }
 
+    if (query.maxHeight !== undefined) {
+        chips.push({ key: "height", label: `Altura até ${query.maxHeight} cm`, query: { ...query, maxHeight: undefined } });
+    }
+    if (query.maxDepth !== undefined) {
+        chips.push({ key: "depth", label: `Profundidade até ${query.maxDepth} cm`, query: { ...query, maxDepth: undefined } });
+    }
+
     return chips;
 }
 

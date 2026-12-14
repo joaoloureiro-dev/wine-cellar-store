@@ -14,6 +14,7 @@ import {
     defaultProductOrder,
 } from "@/lib/catalog/prisma-query";
 import { DEFAULT_SORT, type SortValue } from "@/lib/catalog/options";
+import { CATALOG_PAGE_SIZE } from "@/lib/catalog/pagination";
 import type { CatalogQuery } from "@/lib/catalog/query";
 import { cacheCatalogData } from "@/lib/catalog/cache";
 import { db } from "@/lib/db";
@@ -209,6 +210,23 @@ export async function getCatalogProducts(
     });
 
     return products.filter(isCellar);
+}
+
+/** A bounded page and total from one database snapshot. Existing list callers are unchanged. */
+export async function getCatalogPage(query: CatalogQuery, requestedPage: number) {
+    "use cache";
+    cacheCatalogData();
+    const where = buildCatalogWhere(query);
+    return db.$transaction(async (tx) => {
+        const total = await tx.product.count({ where });
+        const pageCount = Math.max(1, Math.ceil(total / CATALOG_PAGE_SIZE));
+        const page = Math.max(1, Math.min(Number.isSafeInteger(requestedPage) ? requestedPage : 1, pageCount));
+        const rows = await tx.product.findMany({
+            where, include: productInclude, orderBy: buildCatalogOrderBy(query.sort),
+            skip: (page - 1) * CATALOG_PAGE_SIZE, take: CATALOG_PAGE_SIZE,
+        });
+        return { products: rows.map(toDomainProduct).filter(isCellar), total, page, pageCount };
+    }, { isolationLevel: "RepeatableRead" });
 }
 
 /** Energy classes present in the active catalogue, best first. */
