@@ -23,7 +23,9 @@
         "minCelsius": 12,
         "maxCelsius": 20
       }
-    ]
+    ],
+    "ledLighting": true,
+    "lock": null
   },
   {
     "sku": "AVI105PLATINUM",
@@ -49,7 +51,9 @@
         "minCelsius": 12,
         "maxCelsius": 20
       }
-    ]
+    ],
+    "ledLighting": true,
+    "lock": null
   },
   {
     "sku": "AVI60CDZA",
@@ -73,6 +77,120 @@
       {
         "position": 2,
         "minCelsius": 12,
+        "maxCelsius": 20
+      }
+    ],
+    "ledLighting": true,
+    "lock": null
+  },
+  {
+    "sku": "AVI110DZB1",
+    "name": "Avintage AVI110DZB1",
+    "ean": null,
+    "capacity": 109,
+    "widthMm": 595,
+    "depthMm": 550,
+    "heightMm": 1792,
+    "weightGrams": 78000,
+    "reversibleDoor": null,
+    "ledLighting": null,
+    "lock": true,
+    "publicPriceCents": 299000,
+    "sourceUrl": "https://brilato.pt/caves-armarios/caves-armarios-vinho-encastraveis/cave-de-vinho-avintage-avi110dzb1-brilato",
+    "checkedAt": "2026-12-14",
+    "temperatureZones": [
+      {
+        "position": 1,
+        "minCelsius": 5,
+        "maxCelsius": 12
+      },
+      {
+        "position": 2,
+        "minCelsius": 12,
+        "maxCelsius": 20
+      }
+    ]
+  },
+  {
+    "sku": "AVI122PLATINUM",
+    "name": "Avintage AVI122PLATINUM",
+    "ean": null,
+    "capacity": 68,
+    "widthMm": 590,
+    "depthMm": 565,
+    "heightMm": 1233,
+    "weightGrams": 68000,
+    "reversibleDoor": null,
+    "ledLighting": true,
+    "lock": null,
+    "publicPriceCents": 289000,
+    "sourceUrl": "https://brilato.pt/caves-armarios/caves-armarios-vinho-encastraveis/cave-de-vinho-avintage-avi122platinum-brilato",
+    "checkedAt": "2026-12-14",
+    "temperatureZones": [
+      {
+        "position": 1,
+        "minCelsius": 5,
+        "maxCelsius": 12
+      },
+      {
+        "position": 2,
+        "minCelsius": 12,
+        "maxCelsius": 20
+      }
+    ]
+  },
+  {
+    "sku": "AVI178PLATINUM",
+    "name": "Avintage AVI178PLATINUM",
+    "ean": "3595320107951",
+    "capacity": 94,
+    "widthMm": 590,
+    "depthMm": 559,
+    "heightMm": 1784,
+    "weightGrams": null,
+    "reversibleDoor": true,
+    "ledLighting": true,
+    "lock": null,
+    "publicPriceCents": 399000,
+    "sourceUrl": "https://brilato.pt/caves-armarios/caves-armarios-vinho-encastraveis/cave-de-vinho-avintage-avi178platinum-brilato",
+    "checkedAt": "2026-12-14",
+    "temperatureZones": [
+      {
+        "position": 1,
+        "minCelsius": 5,
+        "maxCelsius": 20
+      },
+      {
+        "position": 2,
+        "minCelsius": 5,
+        "maxCelsius": 12
+      },
+      {
+        "position": 3,
+        "minCelsius": 12,
+        "maxCelsius": 20
+      }
+    ]
+  },
+  {
+    "sku": "AVI45PLATINUM",
+    "name": "Avintage AVI45PLATINUM",
+    "ean": "3595320107890",
+    "capacity": 21,
+    "widthMm": 590,
+    "depthMm": 565,
+    "heightMm": 455,
+    "weightGrams": 36000,
+    "reversibleDoor": null,
+    "ledLighting": true,
+    "lock": null,
+    "publicPriceCents": 159900,
+    "sourceUrl": "https://brilato.pt/caves-armarios/caves-armarios-vinho-encastraveis/cave-de-vinho-avintage-avi45platinum-brilato",
+    "checkedAt": "2026-12-14",
+    "temperatureZones": [
+      {
+        "position": 1,
+        "minCelsius": 5,
         "maxCelsius": 20
       }
     ]
