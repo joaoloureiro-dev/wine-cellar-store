@@ -64,7 +64,7 @@ jobs:
 
   e2e:
     name: Build and end-to-end tests (PostgreSQL + Redis)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16-alpine
